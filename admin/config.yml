@@ -1,0 +1,25 @@
+
+backend:
+  name: turbo-github
+  turbo_site_id: ADD_SITE_ID_AFTER_CREATION
+  branch: main
+
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  - name: "news"
+    label: "Africa News Radar"
+    folder: "news"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { label: "Headline", name: "title", widget: "string" }
+      - { label: "Publication Date", name: "date", widget: "datetime" }
+      - { label: "Category", name: "category", widget: "select", options: ["Kenya", "Africa", "Business", "Politics", "Technology", "Economy", "Innovation", "Education", "Science", "World"] }
+      - { label: "Summary", name: "summary", widget: "text" }
+      - { label: "News Image", name: "image", widget: "image", required: false }
+      - { label: "Source Name", name: "source", widget: "string" }
+      - { label: "Original News Link", name: "source_url", widget: "string" }
+      - { label: "Breaking News", name: "breaking", widget: "boolean", default: false }
+      - { label: "Full Story", name: "body", widget: "markdown" }
