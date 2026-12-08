@@ -240,5 +240,74 @@
 </footer>
 
 <script src="script.js"></script>
+  <script>
+async function loadAfricaNews() {
+  const container = document.getElementById("news-radar-list");
+
+  try {
+    const response = await fetch(
+      "https://api.github.com/repos/lwizwriter-lgtm/ai-frontier-africa/contents/news"
+    );
+
+    if (!response.ok) throw new Error("Could not load news");
+
+    const files = await response.json();
+    const markdownFiles = files.filter(file => file.name.endsWith(".md"));
+
+    if (!markdownFiles.length) {
+      container.innerHTML = "<p>No news stories published yet.</p>";
+      return;
+    }
+
+    const stories = await Promise.all(
+      markdownFiles.map(async file => {
+        const res = await fetch(file.download_url);
+        const content = await res.text();
+        const parts = content.match(/^---\s*([\s\S]*?)\s*---\s*([\s\S]*)$/);
+
+        if (!parts) return null;
+
+        const front = parts[1];
+        const get = key => {
+          const match = front.match(new RegExp("^" + key + ":\\s*(.*)$", "m"));
+          return match ? match[1].trim().replace(/^["']|["']$/g, "") : "";
+        };
+
+        return {
+          title: get("title"),
+          date: get("date"),
+          category: get("category"),
+          summary: get("summary"),
+          image: get("image"),
+          source: get("source"),
+          sourceUrl: get("source_url"),
+          breaking: get("breaking")
+        };
+      })
+    );
+
+    const validStories = stories
+      .filter(story => story && story.title)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    container.innerHTML = validStories.map(story => `
+      <article class="news-radar-card">
+        ${story.image ? `<img src="${story.image}" alt="" loading="lazy">` : ""}
+        <p class="eyebrow">${story.breaking === "true" ? "BREAKING NEWS · " : ""}${story.category}</p>
+        <h3>${story.title}</h3>
+        <p>${story.summary}</p>
+        <p class="news-source">Source: ${story.source}</p>
+        ${story.sourceUrl ? `<a href="${story.sourceUrl}" target="_blank" rel="noopener">Read original report →</a>` : ""}
+      </article>
+    `).join("");
+
+  } catch (error) {
+    container.innerHTML = "<p>News could not be loaded. Please try again later.</p>";
+    console.error(error);
+  }
+}
+
+loadAfricaNews();
+</script>
 </body>
 </html>
